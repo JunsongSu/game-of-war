@@ -1,174 +1,146 @@
-class Player{
-    constructor(firstName, lastName, position){
-        this.firstName = firstName;
-        this.lastName = lastName;
-        this.position = position;
-    }
+// Game of War
 
-    describe(){
-      console.log(`${this.firstName} ${this.lastName} plays as ${this.position}`)
+// I need a deck of 52 cards, with 13 ranks, and 4 suits.
+// The ranks are: 2, 3, 4, 5, 6, 7, 8, 9, 10, J, Q, K, A
+// The suits are: Hearts, Diamonds, Clubs, Spades
+
+// I need to shuffle the deck
+
+// Deal the shuffled deck to players, each player same number of cards
+
+// Play the game
+// Each player takes turns draw one card and compare
+// The one with larger value wins the round and get 1 point
+// When all the cards drawn, the player with most points wins
+
+
+// When user click the start game button game will start
+document.getElementById('startGameBtn').addEventListener('click', function() {
+    // get user input for player 1 and 2 names
+    let player1Name = document.getElementById('player1').value;
+    let player2Name = document.getElementById('player2').value;
+    
+    let game = new Game();
+    game.startGame(player1Name, player2Name);
+
+
+})
+
+class Deck {
+  constructor() {
+    this.suits =['Hearts', 'Diamonds', 'Clubs', 'Spades'];
+    this.ranks = ['2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K', 'A'];
+    this.value = {
+      '2': 2,
+      '3': 3,
+      '4': 4,
+      '5': 5,
+      '6': 6,
+      '7': 7,
+      '8': 8,
+      '9': 9,
+      '10': 10,
+      'J': 11,
+      'Q': 12,
+      'K': 13,
+      'A': 14
     }
+    this.cards = [];
+  }
+
+  createDeck() {
+    for (let suit of this.suits){
+      for (let rank of this.ranks){
+        let value = this.value[rank];
+        this.cards.push({suit, rank, value});
+      }
+    }
+  }
+
+  shuffleDeck() {
+    for (let i = this.cards.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [this.cards[i], this.cards[j]] = [this.cards[j], this.cards[i]];
+    }
+  }
 }
 
-class Team{
-    constructor(teamName){
-        this.teamName = teamName;
-        this.players = [];
+class Player {
+  constructor(name){
+    this.name = name;
+    this.hand = [];
+    this.score = 0;
+  }
+
+}
+
+class Game {
+  constructor() {}
+
+  startGame(player1Name, player2Name) {
+    // Create a shuffled deck of cards
+    let deck = new Deck();
+    deck.createDeck();
+    deck.shuffleDeck();
+
+    // Create two players
+    let player1 = new Player(player1Name);
+    let player2 = new Player(player2Name);
+
+    // Deal cards to players
+    this.dealCards(deck, player1, player2);
+    
+    //Play the game
+    this.playGame(player1, player2);
+
+    //Present game result
+
+    function getFinalResultDiv() {
+      return document.getElementById('finalResult');
     }
+   
+    if (player1.score > player2.score) {
+      getFinalResultDiv().innerHTML =`${player1.name} wins the game with ${player1.score} points!`
+    } else if (player1.score < player2.score) {
+      getFinalResultDiv().innerHTML =`${player2.name} wins the game with ${player2.score} points!`
+    } else {
+      getFinalResultDiv().innerHTML =`It is a tie both players have ${player1.score} points!`
+    }
+  }
 
-    addPlayer(player){
-      if (player instanceof Player){
-        this.players.push(player);
 
+  dealCards(deck, player1, player2) {
+    let halfDeck = deck.cards.length / 2;
+    player1.hand = deck.cards.slice(0, halfDeck);
+    player2.hand = deck.cards.slice(halfDeck);
+  }
+
+  playGame(player1, player2) {
+    let round = 1;
+    while(player1.hand.length > 0 && player2.hand.length > 0){
+      let card1 = player1.hand.shift();
+      let card2 = player2.hand.shift();
+
+      function getGameRecordDiv() {
+        return document.getElementById('gameRecord');
+      }
+
+      if (card1.value > card2.value) {
+        player1.score++;
+        getGameRecordDiv().innerHTML += `Round ${round} ${player1.name} wins with ${card1.suit} ${card1.rank} against ${card2.suit} ${card2.rank}<br>`;
+      } else if (card1.value < card2.value) {
+        player2.score++;
+        getGameRecordDiv().innerHTML += `Round ${round} ${player2.name} wins with ${card1.suit} ${card1.rank} against ${card2.suit} ${card2.rank}<br>`;
       } else {
-        throw new Error('You can only add an instance of Player. Argument is not a Player:'+ player);
+        getGameRecordDiv().innerHTML += `Round ${round} It is a tie with ${card1.suit} ${card1.rank} against ${card2.suit} ${card2.rank}<br>`;
       }
+      round++;
+
     }
-}
-
-class Menu {
-    constructor(){
-      this.teams = [];
-    }
-
-  start(){
-    let selection = this.showMainMenuOptions();
-    while(selection != 0 ){
-      switch(selection){
-        case '1':
-          this.createTeam();
-          break;
-        case '2':
-          this.viewTeamsInfo();
-          break;
-        case '3':
-          this.deleteTeam();
-          break;
-        case '4':
-          this.addPlayerToTeam();
-          break;
-        case '5':
-          this.deletePlayer();
-          break;
-      }
-
-      selection = this.showMainMenuOptions();
-    }
-    alert('Goodbye');
   }
-
-  exit(){
-    alert('Are you sure to exit the program?');
-
-  }
-
-  createTeam(){
-    let teamName = prompt('Enter the name of the team:');
-    this.teams.push(new Team(teamName));
-  }
-
-  viewTeamsInfo(){
-    let teamChoice= prompt(`${this.getTeamList()}\n Enter the number of the team to view its player information:`);
-    this.viewPlayers(teamChoice);
-  }
-
   
 
-  viewPlayers(teamChoice){
-    let teamIndex = parseInt(teamChoice - 1);
-    if (teamIndex >= 0 && teamIndex < this.teams.length){
-      let playerList = '';
-      this.teams[teamIndex].players.forEach((player, index) =>{
-        playerList += (`${index +1} ${player.firstName} ${player.lastName} ${player.position}\n`)
-      } )
-      alert(playerList);
-    } 
-  }
-
-  getTeamList(){
-    let teamList='';
-    this.teams.forEach((team, index)=>{
-      teamList += (`Team ${index + 1}: ${team.teamName}\n`);
-    });
-    return teamList;
-  }
-
-  deleteTeam(){
-    let teamList = this.getTeamList();
-
-    let teamToDelete = prompt(`${teamList}\n 
-      Enter the number for the team to be deleted:`);
-   
-    let teamToDeleteIndex = parseInt(teamToDelete) - 1;
-
-    if (teamToDeleteIndex >= 0 && teamToDeleteIndex < this.teams.length){
-      alert(`Are you sure to delete ${this.teams[teamToDeleteIndex].teamName}?`);
-      this.teams.splice(teamToDeleteIndex, 1);
-      alert(`Team has been deleted successfully.`);
-    } else {
-      alert(`Invalid team selection.`);
-    }
-
-  }
-
-  addPlayerToTeam(){
-    let teamList = this.getTeamList();
-    let teamToAddPlayer = prompt(`${teamList}\n Enter the number for the team to add a player:`);
-    let teamToAddPlayerIndex = parseInt(teamToAddPlayer) - 1;
-
-    if (teamToAddPlayerIndex >= 0 && teamToAddPlayerIndex < this.teams.length){
-      let firstName = prompt('Enter the first name of the player:');
-      let lastName = prompt('Enter the last name of the player:');
-      let position =prompt('Enter the position of the player:');
-      let player = new Player(firstName, lastName, position);
-      this.teams[teamToAddPlayerIndex].addPlayer(player);
-      alert(`Player ${firstName} ${lastName} has been added to team ${this.teams[teamToAddPlayerIndex].teamName} successfully.}`)
-      
-    }
-  }
-
-  deletePlayer(){
-    let teamList = this.getTeamList();
-    let teamToDeletePlayer = prompt(`${teamList}\n Enter the number for the team to delete a player:`);
-    let teamToDeletePlayerIndex = parseInt(teamToDeletePlayer) - 1;
-
-    if (teamToDeletePlayerIndex >= 0 && teamToDeletePlayerIndex < this.teams.length){
-      let playerList = '';
-      this.teams[teamToDeletePlayerIndex].players.forEach((player, index) =>{
-        playerList += (`${index +1} ${player.firstName} ${player.lastName} ${player.position}\n`)
-      } )
-      let playerToDeleteChoice = prompt(`${playerList}\n Enter the number of the player to delete:`);
-      
-      let playerToDeleteIndex = parseInt(playerToDeleteChoice) - 1;
-
-     let playersInDeleteTeam = this.teams[teamToDeletePlayerIndex].players; 
-      if (playerToDeleteIndex >= 0 && playerToDeleteIndex < playersInDeleteTeam.length){
-                alert(`${playersInDeleteTeam[playerToDeleteIndex].firstName} ${playersInDeleteTeam[playerToDeleteIndex].lastName} will be deleted from the team.`);
-                playersInDeleteTeam.splice(playerToDeleteIndex, 1);
-      } else {
-        alert('Invalid player selections.');
-      }
-    }
-
-  }
-
-
-  showMainMenuOptions(){
-    return prompt(`
-    0) Exit;
-    1) Create Team;
-    2) View Teams Info;
-    3) Delete Team;
-    4) Add Player to Team;
-    5) Delete Player from Teams;
-    
-    `)
-  }
-
-
-
 }
 
-let menu = new Menu();
-menu.start();
+
 
